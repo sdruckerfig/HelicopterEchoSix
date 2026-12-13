@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Echo Six • Viewport lab</title>
+    <style>
+      body {
+        margin: 0;
+        background: #282c33;
+        color: white;
+        font: 16px sans-serif;
+      }
+      iframe {
+        display: block;
+        border: 0;
+      }
+      button {
+        padding: 8px;
+      }
+    </style>
+  </head>
+  <body>
+    <button data-w="844" data-h="390">Phone landscape</button
+    ><button data-w="390" data-h="844">Phone portrait</button
+    ><button data-w="1024" data-h="768">Tablet</button
+    ><button data-w="320" data-h="568">Compact</button
+    ><button data-w="568" data-h="260">Small landscape</button>
+    <button data-w="375" data-h="620">Small portrait</button>
+    <iframe title="Game" src="./" width="844" height="390"></iframe>
+    <script>
+      for (const b of document.querySelectorAll("button"))
+        b.onclick = () => {
+          const frame = document.querySelector("iframe");
+          frame.width = b.dataset.w;
+          frame.height = b.dataset.h;
+        };
+    </script>
+  </body>
+</html>

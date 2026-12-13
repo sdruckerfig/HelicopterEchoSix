@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#050c14" />
+    <link rel="icon" href="./mark.svg" />
+    <title>ECHO SIX — Watch your own six.</title>
+    <link rel="preload" href="./hangar.webp" as="image" />
+  </head>
+  <body>
+    <canvas id="game" aria-label="Vesper X6 flight view"></canvas>
+    <main id="home">
+      <div class="art"></div>
+      <div class="lightning"></div>
+      <div class="vapor"></div>
+      <header>
+        <div class="pilot">
+          <img src="./mark.svg" alt="" />
+          <div>
+            <strong id="pilot">PILOT 01</strong>
+            <div class="rank">
+              <span id="level"></span>
+              <div class="track"><i id="xp"></i></div>
+            </div>
+          </div>
+        </div>
+        <div class="right">
+          <button data-cmd="mute" aria-label="Mute sound" id="mute"></button
+          ><button
+            data-cmd="fullscreen"
+            aria-label="Toggle fullscreen"
+            data-icon="expand"
+            id="fullscreen"
+          ></button>
+        </div>
+      </header>
+      <section class="menu">
+        <h1 aria-label="Echo Six">
+          <svg viewBox="0 0 675 86" role="img" aria-label="Echo Six">
+            <g
+              transform="translate(19 2) skewX(-13)"
+              fill="currentColor"
+              fill-rule="evenodd"
+            >
+              <path d="M0 0H83L79 18H0ZM0 32H76V49H24V64H82V82H0Z" />
+              <path d="M108 0H182L178 19H117V63H182V82H106L92 68V15Z" />
+              <path d="M193 0H217V31H262V0H286V82H262V51H217V82H193Z" />
+              <path
+                d="M313 0H380L396 15V67L380 82H313L297 67V15ZM321 19V63H372V19Z"
+              />
+              <g fill="#ff632c">
+                <path
+                  d="M438 0H517L513 18H447V31H502L516 45V68L502 82H423L427 64H492V50H438L423 36V14Z"
+                />
+                <path d="M527 0H551V82H527Z" />
+                <path
+                  transform="translate(-5)"
+                  d="M563 0H591L609 24L627 0H655L624 40L656 82H627L609 57L590 82H561L594 40Z"
+                />
+              </g>
+            </g>
+          </svg>
+        </h1>
+        <div class="tag"><i></i>WATCH YOUR OWN SIX.<i></i></div>
+        <nav aria-label="Main menu">
+          <button class="play" data-cmd="play">
+            <span data-icon="play"></span>PLAY NOW<span data-icon="go"></span>
+          </button>
+          <button data-cmd="campaign">
+            <span data-icon="map"></span>Campaign
+          </button>
+          <button data-cmd="free">
+            <span data-icon="free"></span>Free flight
+          </button>
+          <button data-cmd="arcade">
+            <span data-icon="arcade"></span>Arcade
+          </button>
+          <div class="rule"></div>
+          <button data-cmd="hangar">
+            <span data-icon="hangar"></span>Hangar
+          </button>
+          <button data-cmd="upgrades">
+            <span data-icon="upgrades"></span>Upgrades
+          </button>
+          <button data-cmd="settings">
+            <span data-icon="settings"></span>Settings
+          </button>
+        </nav>
+      </section>
+      <footer>
+        <div class="flight-options">
+          <button data-cmd="controls" aria-label="Controls">
+            <span data-icon="controller"></span><span>Controls</span>
+          </button>
+          <button
+            data-cmd="difficulty"
+            aria-haspopup="dialog"
+            aria-controls="sheet"
+          >
+            <span class="difficulty-label">Difficulty</span>
+            <span id="difficultyName">Pilot</span>
+            <span data-icon="down" aria-hidden="true"></span>
+          </button>
+        </div>
+        <button class="aircraft" data-cmd="hangar">
+          <span class="airtext"
+            ><small><i></i>Aircraft ready</small><b>VESPER <em>X6</em></b></span
+          ><span class="bars"></span>
+        </button>
+      </footer>
+    </main>
+    <section id="hud" hidden>
+      <div id="vignette"></div>
+      <div id="cockpit" hidden>
+        <canvas id="glass" aria-hidden="true"></canvas>
+      </div>
+      <div class="hudtop">
+        <div id="objectives">
+          <small id="mission"></small><strong id="objective"></strong>
+          <div class="track"><i id="progress"></i></div>
+        </div>
+        <div id="armament">
+          <button
+            data-cmd="arsenal"
+            id="rack"
+            aria-label="Choose loadout"
+            aria-haspopup="dialog"
+            aria-controls="sheet"
+          >
+            <span data-icon="rack"></span
+            ><span
+              ><small id="family"></small><strong id="current"></strong></span
+            ><i data-icon="down"></i>
+          </button>
+          <button
+            data-cmd="loadout"
+            id="swap"
+            aria-label="Cycle guns, missiles and laser"
+            data-icon="swap"
+          ></button>
+        </div>
+        <div class="hud-tools">
+          <div id="stats"><small id="timer"></small><b id="score"></b></div>
+          <button
+            aria-label="Change camera"
+            id="cameraSwitch"
+            data-cmd="camera"
+          >
+            <span data-icon="camera"></span
+            ><span id="viewName">Chase</span></button
+          ><button
+            aria-label="Pause"
+            data-cmd="pause"
+            data-icon="pause"
+          ></button>
+        </div>
+      </div>
+      <div id="target"></div>
+      <div id="focus" hidden aria-hidden="true">
+        <span id="focusLife"></span>
+      </div>
+      <div id="guide"></div>
+      <div id="toast" aria-live="polite"></div>
+      <div id="subtitle" aria-live="polite" hidden></div>
+      <div class="telemetry">
+        <div><b id="speed"></b> KM/H</div>
+        <div><b id="alt"></b> M</div>
+        <div id="hull"></div>
+      </div>
+      <div id="abilities"></div>
+      <div id="touch">
+        <div id="stick">
+          <div></div>
+          <button aria-label="Bank left" data-act="left">◀</button>
+          <button aria-label="Bank right" data-act="right">▶</button>
+        </div>
+        <div class="aux">
+          <button id="cruise" data-cmd="cruise">Cruise</button>
+          <button
+            id="change"
+            data-cmd="cycle"
+            aria-label="Next ability"
+            data-icon="swap"
+          ></button>
+        </div>
+        <div id="actions" role="group" aria-label="Flight actions">
+          <button data-act="fire" id="fire">
+            <span data-icon="fire"></span>Fire
+          </button>
+          <button data-cmd="chaff" id="chaff" aria-label="Chaff">
+            <span data-icon="chaff"></span><span id="chaffText">Chaff</span>
+          </button>
+          <button data-cmd="flares" id="flares" aria-label="Flares">
+            <span data-icon="flares"></span><span id="flareText">Flares</span>
+          </button>
+          <button id="burn" data-act="burn">
+            <span data-icon="burn"></span>Burn</button
+          ><button data-act="echo" id="echo" aria-label="Echo Six">
+            <span data-icon="echo"></span
+            ><span id="echoText">Echo</span></button
+          ><button data-act="special" id="special">
+            <span data-icon="pulse"></span><span id="spec"></span>
+          </button>
+        </div>
+        <div id="lift">+<br />│<br />−</div>
+      </div>
+    </section>
+    <section id="overlay" hidden>
+      <section
+        id="sheet"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="heading"
+      >
+        <div class="sheet-heading">
+          <div>
+            <small id="sheetCaption"></small>
+            <h2 id="heading"></h2>
+          </div>
+          <button
+            class="close"
+            data-cmd="back"
+            aria-label="Back"
+            data-icon="x"
+          ></button>
+        </div>
+        <div
+          id="sheetBody"
+          role="region"
+          aria-labelledby="heading"
+          tabindex="0"
+        ></div>
+        <div id="sheetActions"></div>
+      </section>
+    </section>
+    <p id="status" role="status" hidden></p>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

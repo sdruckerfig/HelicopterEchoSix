@@ -1,0 +1,21 @@
+node_modules
+dist
+.DS_Store
+ECHO-SIX-*.zip
+ECHO-SIX-mobile.png
+.env
+.env.*
+!.env.example
+
+# Local test captures. Keep the screenshots linked from the project notes.
+checks/*
+!checks/ace-*.jpg
+!checks/cockpit-*.jpg
+!checks/dialog-*.jpg
+!checks/effects-*.jpg
+!checks/pilot-*.jpg
+!checks/mobile-rating.jpg
+!checks/mobile-echo.jpg
+!checks/mobile-options.jpg
+!checks/chrome-dec13-falls.jpg
+!checks/chrome-dec13-result.jpg

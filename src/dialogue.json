@@ -1,0 +1,138 @@
+[
+  {
+    "filename": "nova-01.mp3",
+    "character": "NOVA",
+    "dialogue": "Welcome back, pilot. Shall we break a few laws of physics?",
+    "delivery": "Calm, sophisticated, slightly amused",
+    "trigger": "welcome",
+    "priority": 4
+  },
+  {
+    "filename": "reyes-01.mp3",
+    "character": "COMMANDER REYES",
+    "dialogue": "Echo Six, you are cleared for departure.",
+    "delivery": "Clipped command, confident",
+    "trigger": "clear",
+    "priority": 4
+  },
+  {
+    "filename": "jax-01.mp3",
+    "character": "JAX",
+    "dialogue": "Let's see what this thing can really do.",
+    "delivery": "Eager, wry",
+    "trigger": "jax",
+    "priority": 2
+  },
+  {
+    "filename": "nova-02.mp3",
+    "character": "NOVA",
+    "dialogue": "Afterburn online. Try to leave the mountains where you found them.",
+    "delivery": "Composed, playful",
+    "trigger": "burn",
+    "priority": 5
+  },
+  {
+    "filename": "reyes-02.mp3",
+    "character": "COMMANDER REYES",
+    "dialogue": "Distress call from the valley line. Evac train has lost power. Get to them, Six.",
+    "delivery": "Urgent but controlled",
+    "trigger": "distress",
+    "priority": 6
+  },
+  {
+    "filename": "jax-02.mp3",
+    "character": "JAX",
+    "dialogue": "Two relays, one helicopter. Nova, now would be a good time.",
+    "delivery": "Dry tension",
+    "trigger": "train",
+    "priority": 5
+  },
+  {
+    "filename": "nova-03.mp3",
+    "character": "NOVA",
+    "dialogue": "Blue relay recorded. Activate Echo Six now.",
+    "delivery": "Precise instruction",
+    "trigger": "recorded",
+    "priority": 7
+  },
+  {
+    "filename": "nova-04.mp3",
+    "character": "NOVA",
+    "dialogue": "Temporal echo established.",
+    "delivery": "Cool assurance",
+    "trigger": "echo",
+    "priority": 7
+  },
+  {
+    "filename": "reyes-03.mp3",
+    "character": "COMMANDER REYES",
+    "dialogue": "Echo Six, I'm showing two aircraft.",
+    "delivery": "Incredulous over radio",
+    "trigger": "double",
+    "priority": 6
+  },
+  {
+    "filename": "jax-03.mp3",
+    "character": "JAX",
+    "dialogue": "Yeah. That happens.",
+    "delivery": "Deadpan",
+    "trigger": "quip",
+    "priority": 5
+  },
+  {
+    "filename": "nova-05.mp3",
+    "character": "NOVA",
+    "dialogue": "Your previous self appears to be doing quite well.",
+    "delivery": "Understated warmth",
+    "trigger": "praise",
+    "priority": 3
+  },
+  {
+    "filename": "reyes-04.mp3",
+    "character": "COMMANDER REYES",
+    "dialogue": "Both relays live. The train is moving!",
+    "delivery": "Relieved",
+    "trigger": "sync",
+    "priority": 5
+  },
+  {
+    "filename": "curator-01.mp3",
+    "character": "THE CURATOR",
+    "dialogue": "You have stolen six seconds. I will take the valley in return.",
+    "delivery": "Intimate low register, unsettling restraint",
+    "trigger": "curator",
+    "priority": 8
+  },
+  {
+    "filename": "jax-04.mp3",
+    "character": "JAX",
+    "dialogue": "The whole pass is coming down. Burn it, Six!",
+    "delivery": "Shouting over the turbines",
+    "trigger": "escape",
+    "priority": 6
+  },
+  {
+    "filename": "reyes-05.mp3",
+    "character": "COMMANDER REYES",
+    "dialogue": "Crew aboard. Clear the sector.",
+    "delivery": "Purposeful",
+    "trigger": "rescued",
+    "priority": 3
+  },
+  {
+    "filename": "nova-06.mp3",
+    "character": "NOVA",
+    "dialogue": "Flight data secured. Shall we do that again?",
+    "delivery": "Quiet triumph",
+    "trigger": "win",
+    "priority": 8
+  },
+  {
+    "filename": "curator-02.mp3",
+    "character": "THE CURATOR",
+    "dialogue": "Time has a way of catching up.",
+    "delivery": "Cold satisfaction",
+    "trigger": "lost",
+    "priority": 8
+  }
+]

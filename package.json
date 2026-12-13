@@ -1,0 +1,29 @@
+{
+  "name": "echo-six",
+  "version": "1.0.0",
+  "scripts": {
+    "test": "tsx --test tests/*.test.ts",
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build --base=./",
+    "preview": "vite preview",
+    "model": "node scripts/model.mjs",
+    "mobile": "npm run build && node scripts/mobile.mjs"
+  },
+  "type": "module",
+  "dependencies": {
+    "@fontsource/orbitron": "^5.3.1",
+    "@fontsource/rajdhani": "^5.3.1",
+    "lucide": "^1.91.0",
+    "three": "^0.180.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/three": "^0.180.0",
+    "prettier": "^3.10.2",
+    "qrcode": "^1.5.4",
+    "tsx": "^4.23.15",
+    "typescript": "5.9",
+    "vite": "^7.3.8"
+  },
+  "private": true
+}
