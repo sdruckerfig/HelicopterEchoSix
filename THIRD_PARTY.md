@@ -2,6 +2,10 @@
 
 ECHO SIX uses Three.js, Lucide, Rajdhani and Orbitron. Their distribution notices follow. The Vesper mesh and score were generated with the project scripts. The title plate and distant environment panorama are original generated art. No television footage, characters or soundtrack samples are bundled.
 
+## Dialogue
+
+Original ECHO SIX dialogue was synthesized locally using the Apache-2.0 licensed Kokoro-82M v1.0 model (https://huggingface.co/hexgrad/Kokoro-82M) via kokoro-onnx (https://github.com/thewh1teagle/kokoro-onnx). The character voices are blends defined in scripts/voices.py. The game distributes rendered MP3s and its own digital radio effects. The model weights, voice embeddings and inference tools are separate from the game.
+
 ## three
 
 The MIT License

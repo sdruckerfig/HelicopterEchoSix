@@ -34,7 +34,7 @@
   {
     "filename": "reyes-02.mp3",
     "character": "COMMANDER REYES",
-    "dialogue": "Distress call from the valley line. Evac train has lost power. Get to them, Six.",
+    "dialogue": "Distress call from the valley line. The evacuation train has lost power. Get to them, Six.",
     "delivery": "Urgent but controlled",
     "trigger": "distress",
     "priority": 6
@@ -106,7 +106,7 @@
   {
     "filename": "jax-04.mp3",
     "character": "JAX",
-    "dialogue": "The whole pass is coming down. Burn it, Six!",
+    "dialogue": "The whole pass is coming down. Hit Afterburn, Six!",
     "delivery": "Shouting over the turbines",
     "trigger": "escape",
     "priority": 6
@@ -134,5 +134,53 @@
     "delivery": "Cold satisfaction",
     "trigger": "lost",
     "priority": 8
+  },
+  {
+    "filename": "nova-07.mp3",
+    "character": "NOVA",
+    "dialogue": "Start your turn a little earlier. Release as the marker enters the green.",
+    "delivery": "Gentle, precise coaching",
+    "trigger": "tipTurn",
+    "priority": 9
+  },
+  {
+    "filename": "nova-08.mp3",
+    "character": "NOVA",
+    "dialogue": "Use Afterburn on the straights. Let the aircraft settle before the next turn.",
+    "delivery": "Measured, practical",
+    "trigger": "tipSpeed",
+    "priority": 9
+  },
+  {
+    "filename": "nova-09.mp3",
+    "character": "NOVA",
+    "dialogue": "Cross the blue ring, then activate Echo. I'll take blue. You take amber.",
+    "delivery": "Reassuring, with a smile",
+    "trigger": "tipEcho",
+    "priority": 9
+  },
+  {
+    "filename": "nova-10.mp3",
+    "character": "NOVA",
+    "dialogue": "Give yourself more room above the terrain. The mountain has right of way.",
+    "delivery": "Dry, understated humour",
+    "trigger": "tipClearance",
+    "priority": 9
+  },
+  {
+    "filename": "nova-11.mp3",
+    "character": "NOVA",
+    "dialogue": "Clean run, pilot. A tighter line through the bends could save us a few seconds.",
+    "delivery": "Pleased, gently competitive",
+    "trigger": "tipClean",
+    "priority": 9
+  },
+  {
+    "filename": "nova-12.mp3",
+    "character": "NOVA",
+    "dialogue": "Keep your eyes on the next gate. Small corrections will keep us on course.",
+    "delivery": "Calm and supportive",
+    "trigger": "tipFocus",
+    "priority": 9
   }
 ]

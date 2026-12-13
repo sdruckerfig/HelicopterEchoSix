@@ -88,9 +88,26 @@ To fly without automatic steering, turn off **Route assistance** in Settings. Fr
 
 The simulation runs at 60 Hz. It integrates attitude rates, velocity and position in metres and seconds. Rotor load, RPM, ground effect, translational lift, aerodynamic drag, sideslip, wind and terrain contact affect motion. The flight model is tuned for gameplay. It has no measured airframe data or blade-by-blade simulation. Afterburn and temporal abilities deliberately allow extraordinary maneuvers.
 
-## Dialogue
+## Radio dialogue
 
-The source of truth is `src/dialogue.json`. Produce each line independently in ElevenLabs using the indicated delivery and character. Use only voices you have permission to use. Export MP3 (44.1 kHz, 96–128 kbps is sufficient), trim silence, match loudness and use the exact lower-case filenames. Store the files under `public/voices/` and rebuild. No secret or API call belongs in Vite, public files or client code. The bundled fallback uses device speech where available plus timed subtitles, so characterization varies by OS. The game ducks music and effects during speech.
+Open **Settings → Radio check** from the title screen to audition NOVA, Reyes, Jax and the Curator. [Listen to the four voices](checks/echo-six-radio.mp3). Radio volume is independent of the music level. Dialogue audio and subtitles have separate switches.
+
+The game ships with 17 mission lines and six coaching tips rendered locally with Kokoro. Each take is a clean mono MP3. Web Audio adds the character's radio sound, including the brief opening and closing squelch. The soundtrack and flight effects become quieter during speech. If a recording fails, the game tries device speech, then continues with timed captions when enabled.
+
+Select **NOVA debrief** on the flight report for a spoken tip. On supported devices with an installed English model, the [Chrome Prompt API](https://developer.chrome.com/docs/ai/prompt-api) picks one eligible recording from a short summary of the flight. No microphone, cloud service, player identifier, full flight path or model download is needed. The game uses the flight statistics directly if the model is missing, fails, takes too long or has only one suitable tip. Leaving the report cancels the request. **Replay tip** repeats the same recording.
+
+### Replace the recordings
+
+`src/dialogue.json` defines the line, delivery, trigger, priority and filename. For ElevenLabs or studio recordings, use voices and output you have permission to distribute. Export clean MP3s with no radio effects, trim silence, match levels near −19 LUFS and use the exact lower-case filenames under `public/voices/`. Restart Vite or rebuild after changing files. The build fingerprints the clips individually. Keep credentials outside the project and browser bundle.
+
+To recreate the included takes, use Python 3.12, FFmpeg with libmp3lame and the [Kokoro ONNX model-files-v1.0 release](https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0). Put `kokoro-v1.0.onnx` and `voices-v1.0.bin` in a separate directory outside the repository. In a Python virtual environment run
+
+```sh
+python -m pip install kokoro-onnx==0.4.9 scipy pyloudnorm
+python scripts/voices.py /path/to/models /path/to/new-takes
+```
+
+Add `--trigger welcome` to render one line. Review the new takes before copying them into `public/voices/`. The model and Python packages are only needed to regenerate recordings.
 
 ## Source map
 
@@ -102,7 +119,7 @@ The source of truth is `src/dialogue.json`. Produce each line independently in E
 - `src/controls.ts` merges simultaneous pointer IDs, keyboard and gamepad.
 - `src/view.ts`, `landscape.ts` and `detail.ts` own the WebGL scene, animations, terrain streaming, shaders and adaptive rendering.
 - `src/perspective.ts` places the camera at the pilot's seat. `src/cockpit.ts` renders the 3D cabin, `src/instruments.ts` draws its displays, and `src/flight-glass.ts` draws the windscreen overlay.
-- `src/sound.ts` schedules radio dialogue, synchronized score stems and synthesized mechanical effects.
+- `src/sound.ts` mixes dialogue, score and mechanical effects. `src/radio.ts` handles the voice queue and clip cache, `src/radio-dsp.ts` shapes the radio sound and `src/debrief.ts` selects post-flight tips.
 - Rebuild the original aircraft using `node scripts/model.mjs` and the three music stems using `python3 scripts/score.py` with NumPy and FFmpeg with libmp3lame. These generators are optional. Static assets are already in public.
 
 See [development and verification notes](DEVELOPMENT.md) for scope and device coverage. The package includes third-party license notices in `public/NOTICES.txt`. The title uses an illustrated hangar with animated atmospheric layers. The Hangar menu and flight use the live GLB. Forests, buildings, clouds, cockpit, water and storm effects use real-time approximations. The story missions share the checkpoint engine, with shorter contextual objectives instead of independent simulation systems for each rescue.

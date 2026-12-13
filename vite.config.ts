@@ -1,13 +1,23 @@
 import { defineConfig } from "vite";
-import { readdirSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
 
-// Only filenames are embedded. Voice recordings are fetched individually on cue.
+// Replacing a take invalidates only that recording in the HTTP cache.
+const voices = Object.fromEntries(
+  readdirSync("public/voices")
+    .filter((n) => n.endsWith(".mp3"))
+    .map((name) => [
+      name,
+      createHash("sha256")
+        .update(readFileSync("public/voices/" + name))
+        .digest("hex")
+        .slice(0, 12),
+    ]),
+);
 export default defineConfig({
   base: "./",
   define: {
-    __RADIO_CLIPS__: JSON.stringify(
-      readdirSync("public/voices").filter((n) => n.endsWith(".mp3")),
-    ),
+    __RADIO_CLIPS__: JSON.stringify(voices),
   },
   build: {
     rollupOptions: {

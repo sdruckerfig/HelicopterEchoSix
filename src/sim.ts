@@ -105,6 +105,7 @@ export function defaults() {
     volume: 0.78,
     music: 0.58,
     voice: true,
+    radioVolume: 1,
     subs: true,
     haptic: true,
     touch: false,
@@ -333,6 +334,10 @@ export class Flight implements Pose {
   misses = 0;
   strikes = 0;
   retries = 0;
+  echoRetries = 0;
+  missedTurns = 0;
+  missedSpeed = 0;
+  terrainHits = 0;
   failure = "";
   get apertureX() {
     return (this.target?.x ?? 0) + 32 * this.slalom;
@@ -492,6 +497,7 @@ export class Flight implements Pose {
   damage(cause = "Terrain impact") {
     if (this.phase || this.hit > 0) return;
     this.strikes++;
+    if (cause === "Terrain impact") this.terrainHits++;
     this.health -= [16, 23, 34][this.difficulty] - this.data.upgrades[2] * 2;
     if (this.health <= 0) this.failure = cause;
     this.combo = 1;
@@ -507,6 +513,8 @@ export class Flight implements Pose {
       this.event(perfect ? "bullseye" : "precision");
     } else {
       this.misses++;
+      if (reason === "Missed the opening") this.missedTurns++;
+      if (reason === "Too slow at the speed gate") this.missedSpeed++;
       this.combo = 1;
       this.damage(reason);
       if (!this.ended)
@@ -577,6 +585,7 @@ export class Flight implements Pose {
     this.retries++;
     if (this.difficulty) this.combo = 1;
     if (g.kind === "B") {
+      this.echoRetries++;
       this.index--;
       this.ringTick = -1;
       this.echoCool = 0;

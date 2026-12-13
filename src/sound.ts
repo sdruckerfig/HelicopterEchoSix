@@ -1,8 +1,6 @@
-import lines from "./dialogue.json";
+import { Radio } from "./radio";
 import { Flight, Save, clamp, ground } from "./sim";
-type Line = (typeof lines)[number];
-declare const __RADIO_CLIPS__: string[];
-const clips = new Set(__RADIO_CLIPS__);
+declare const __RADIO_CLIPS__: Record<string, string>;
 
 // Some mobile browsers throw synchronously when the audio device is busy,
 // others reject the promise. The next user gesture can resume playback.
@@ -166,7 +164,6 @@ export class AudioDeck {
     until: number;
   };
   private readonly cap = navigator.maxTouchPoints > 0 ? 7 : 9;
-  private captionTime = 0;
   private lastFrame = 0;
   get voices() {
     return this.effects.size;
@@ -183,14 +180,13 @@ export class AudioDeck {
   fan!: GainNode;
   wind!: BiquadFilterNode;
   rain!: GainNode;
-  queue: Line[] = [];
-  speaking?: Line;
-  until = 0;
-  clip?: HTMLAudioElement;
+  readonly radio: Radio;
   constructor(
     public data: Save,
-    public subtitle: HTMLElement,
-  ) {}
+    subtitle: HTMLElement,
+  ) {
+    this.radio = new Radio(data, subtitle, __RADIO_CLIPS__);
+  }
   start() {
     optionalAudio(() => {
       if (!window.AudioContext) return;
@@ -222,6 +218,7 @@ export class AudioDeck {
     this.master.gain.value = this.data.muted ? 0 : this.data.volume;
     const limiter = c.createDynamicsCompressor();
     this.mix.connect(this.master).connect(limiter).connect(c.destination);
+    this.radio.bind(c, this.master);
     const delay = c.createDelay();
     delay.delayTime.value = 0.33;
     this.delay = c.createGain();
@@ -399,12 +396,7 @@ export class AudioDeck {
       optionalAudio(() => this.playCue(k));
       return;
     }
-    const l = lines.find((o) => o.trigger === k);
-    if (l) {
-      if (this.speaking && l.priority > this.speaking.priority)
-        this.stopVoice();
-      if (this.queue.length < 4) this.queue.push(l);
-    }
+    this.radio.event(k);
     if (k === "welcome") this.tone(45, 1050, 4, 0.16);
     if (k === "overheat") {
       this.tone(310, 155, 0.58, 0.22);
@@ -439,86 +431,31 @@ export class AudioDeck {
     if (k === "lost" || k === "win" || k === "shutdown")
       this.tone(600, 48, 2, 0.18);
   }
-  stopVoice() {
-    optionalAudio(() => this.clip?.pause());
-    if (this.speaking) optionalAudio(() => window.speechSynthesis?.cancel());
-    this.speaking = undefined;
-    this.clip = undefined;
-    this.subtitle.hidden = true;
-  }
   reset() {
-    this.stopVoice();
-    this.queue = [];
+    this.radio.reset();
     for (const effect of this.effects) optionalAudio(() => effect.stop());
     this.effects.clear();
     this.lastImpact.clear();
     this.beam = undefined;
   }
   pause() {
-    optionalAudio(() => this.clip?.pause());
-    if (this.speaking) optionalAudio(() => window.speechSynthesis?.pause());
+    optionalAudio(() => this.radio.pause());
     optionalAudio(() => this.c?.suspend());
   }
   resume() {
+    this.syncSettings();
     this.start();
-    if (this.speaking) {
-      optionalAudio(() => window.speechSynthesis?.resume());
-      optionalAudio(() => this.clip?.play());
-    }
+    optionalAudio(() => this.radio.resume());
   }
-  speak(l: Line, t: number) {
-    this.speaking = l;
-    this.until = t + Math.max(2, l.dialogue.length * 0.055 + 0.59);
-    this.subtitle.textContent = l.character + "   /   " + l.dialogue;
-    this.subtitle.hidden = !this.data.subs;
-    if (!this.data.voice || this.data.muted || !this.data.volume) return;
-    const url = "./voices/" + l.filename;
-    if (clips.has(l.filename)) {
-      const clip = (this.clip = new Audio(url));
-      clip.volume = this.data.volume;
-      clip.onloadedmetadata = () => {
-        if (this.clip === clip && Number.isFinite(clip.duration))
-          this.until = t + clip.duration + 0.2;
-      };
-      optionalAudio(() => clip.play());
-      return;
-    }
-    if (!window.speechSynthesis) return;
-    const s = new SpeechSynthesisUtterance(l.dialogue),
-      idx = ["NOVA", "COMMANDER REYES", "JAX", "THE CURATOR"].indexOf(
-        l.character,
-      );
-    const pool = speechSynthesis
-      .getVoices()
-      .filter((v) => v.lang.startsWith("en") && v.localService);
-    s.voice =
-      pool.find((v) =>
-        v.name.includes(["Samantha", "Daniel", "Eddy", "Reed"][idx]),
-      ) ||
-      pool[idx] ||
-      null;
-    s.lang = "en-US";
-    s.rate = [1.05, 0.99, 1.1, 0.86][idx];
-    s.pitch = [1.12, 0.86, 1, 0.61][idx];
-    s.volume = this.data.volume;
-    speechSynthesis.speak(s);
+  syncSettings() {
+    if (this.master)
+      this.master.gain.value = this.data.muted ? 0 : this.data.volume;
+    this.radio.syncSettings();
   }
   update(f: Flight | undefined, cockpit: boolean) {
     const now = performance.now() / 1000;
-    this.captionTime += Math.min(0.2, now - this.lastFrame);
+    this.radio.update(Math.min(0.2, now - this.lastFrame));
     this.lastFrame = now;
-    const time = this.captionTime;
-    if (
-      this.speaking &&
-      time >= this.until &&
-      !this.clip?.duration &&
-      !window.speechSynthesis?.speaking
-    )
-      this.stopVoice();
-    if (this.clip?.ended || (this.speaking && time >= this.until + 1.8))
-      this.stopVoice();
-    if (!this.speaking && this.queue.length)
-      optionalAudio(() => this.speak(this.queue.shift()!, time));
     const c = this.c;
     if (!c || c.state !== "running") return;
     const t = c.currentTime;
@@ -534,7 +471,11 @@ export class AudioDeck {
     const set = (p: AudioParam, v: number, d = 0.11) =>
       p.setTargetAtTime(v, t, d);
     set(this.master.gain, this.data.muted ? 0 : this.data.volume);
-    set(this.mix.gain, this.speaking ? 0.29 : 0.86);
+    set(
+      this.mix.gain,
+      this.radio.audible ? 0.24 : 0.86,
+      this.radio.audible ? 0.026 : 0.16,
+    );
     // The glass softens sharp transients. Radio and alerts stay intelligible.
     set(this.cueFilter.frequency, cockpit ? 3850 : 10200, 0.055);
     if (this.beam && this.beam.until > t) {

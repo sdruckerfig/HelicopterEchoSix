@@ -515,6 +515,47 @@ small,
   font-size: 12px;
   letter-spacing: 0.08em;
 }
+.radio-check,
+#advice {
+  background: #0b2233;
+  border-left: 2px solid var(--ice);
+  margin: 12px 0;
+  padding: 12px;
+}
+.radio-check > div {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin: 8px 0;
+}
+.radio-check button {
+  padding: 0 4px;
+  font-size: 15px;
+  letter-spacing: 0.04em;
+  border: 1px solid #59889a;
+  background: #091725;
+}
+.radio-check button[aria-pressed="true"] {
+  background: var(--ice);
+  color: #071321;
+}
+#radioCapability {
+  font-size: 15px;
+  color: #b6cbd9;
+}
+#advice {
+  font-size: 18px;
+  line-height: 1.25;
+}
+#advice small {
+  display: block;
+  margin-bottom: 5px;
+}
+@media (max-width: 380px) {
+  .radio-check > div {
+    grid-template-columns: 1fr 1fr;
+  }
+}
 .primary {
   width: 100%;
   font-size: 19px;

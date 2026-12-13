@@ -1,5 +1,14 @@
 # ECHO SIX development record
 
+## Radio voices and NOVA debrief · December 13, 2026
+
+The game ships with 23 mono MP3s, including six coaching tips. The total encoded voice payload is 733,012 bytes. The loader warms the first two lines, requests other recordings as needed and caches at most eight decoded takes. Original voice blends, pacing and alternate readings are in `scripts/voices.py`. The four [radio samples](checks/echo-six-radio.mp3) use the same signal processing as the game. No ElevenLabs credits or credentials were used.
+
+- Verified encoding, clip coverage and speech transcriptions offline. Regenerated the evacuation and escape calls for clarity. Signal checks covered 24, 44.1 and 48 kHz. The game lowers music and effects during audible dialogue and leaves their levels alone for silent captions.
+- All 82 Node tests passed. Radio tests cover interrupted playback, resets, stale downloads, late completions, disabled audio, device voice fallback, Echo timing and the rescue exchange. Debrief tests cover unsupported devices, cancellation, timeout, model output constraints and the statistics fallback.
+- Used the OpenAI Browser plugin in desktop Chrome for title-screen previews, switching voices mid-line, mute, phone portrait and landscape layouts and flight announcements. Tested the flight-stat fallback in the tablet layout. A direct local Black Rain run produced a recorded turn tip from Chrome's installed model after 8.8 seconds. The final deadline is 10 seconds. Results stay interactive while the model starts. The request only runs when the user selects NOVA debrief.
+- No physical mobile speaker, headset or non-Chrome listening tests were performed.
+
 ## Black Rain on the release build · December 13, 2026
 
 Completed Black Rain on Pilot using only on-screen controls in an 844 × 390 desktop Chrome viewport. The [Silver result](checks/chrome-dec13-result.jpg) showed 03:44, 23 gates, 15 of 18 challenges, three hull hits, zero retries and 52,502 points. After a reload, the Campaign menu retained the medal, time and score. The run used an isolated local copy of the production build. Pausing cleared Cruise, so resuming forward flight required tapping Cruise again.
@@ -67,7 +76,7 @@ Run `npx tsx scripts/handling.ts` after `npm ci`. Each case starts at 100 m over
 - Using the OpenAI Browser plugin in desktop Chrome, the production build completed all 23 Black Rain gates at 844 × 390 using the on-screen controls only. Cruise, Fire, the loadout menu, Burn, Echo, Chaff, Flares and Pulse were used. The duplicate synchronized the two rings, the final swarm caused a hull hit, then the replay and Gold report appeared. The run took 03:33, cleared 22 drones, scored 61,570 and earned 915 credits. Reload retained the Aviator rank. See `checks/mobile-rating.jpg`, `checks/mobile-echo.jpg` and `checks/mobile-options.jpg`.
 - Other production layout checks included 390 × 844, 320 × 568, 568 × 260 and 1024 × 768. Checked left-handed mode with the altitude slider, resizing and resuming. A separate desktop flight verified keyboard climb, turn, Cruise, firing, cockpit view and return to hover. In the cockpit the speed fell from 149 km/h to zero and rotor speed returned from 383 to 390 RPM. No error or warning was logged on the production game tab.
 - Viewports were desktop Chrome frames. Browser actions used the visible controls. Simulated multi-touch tests exercise the Pointer Events handlers directly. The browser plugin did not expose physical iOS or Android browsers. Hardware performance, mobile Safari, Android Chrome, desktop Safari, Firefox, Edge, device haptics, physical controllers and phone-call interruptions remain unverified.
-- The current build uses local synthesized audio and device speech with optional imported ElevenLabs MP3s. No ElevenLabs recordings are bundled or verified. The cinematic title is an animated illustration. The separate Hangar view uses the live 3D aircraft.
+- This earlier build used device speech with optional imported ElevenLabs MP3s. The cinematic title is an animated illustration. The separate Hangar view uses the live 3D aircraft.
 
 ## Original build history
 

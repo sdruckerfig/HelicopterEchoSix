@@ -1,4 +1,6 @@
 import { difficulties, level, recordKey } from "./challenge";
+import { debrief, debriefAvailability } from "./debrief";
+import { lineFor } from "./radio";
 import "./style.css";
 import {
   cameraLabels,
@@ -160,7 +162,15 @@ function load() {
     })();
   return loading;
 }
+let review: AbortController | undefined;
 function show(s: string) {
+  review?.abort();
+  review = undefined;
+  // Keep NOVA's closing line visible during the full-screen replay.
+  if (s === "replay" && flight.ended === "complete")
+    document.body.append(el("subtitle"));
+  else if (el("subtitle").parentElement === document.body)
+    el("toast").after(el("subtitle"));
   screen = s;
   panel = "";
   elapsed = acc = 0;
@@ -408,6 +418,39 @@ function upgrades() {
     data.credits.toLocaleString() + " credits available",
   );
 }
+const checks = [
+  ["welcome", "Nova"],
+  ["clear", "Reyes"],
+  ["jax", "Jax"],
+  ["curator", "Curator"],
+];
+function radioCheck() {
+  return `<section class="radio-check" aria-label="Radio check">
+    <small id="radioLabel" aria-live="polite">Radio check</small>
+    <div>${checks.map(([trigger, name]) => `<button data-cmd="listen-${trigger}" aria-pressed="false">${name}</button>`).join("")}</div>
+    <span id="radioCapability"></span>
+  </section>`;
+}
+function updateCheck() {
+  const status = el("radioLabel");
+  if (!status) return;
+  const active = audio.radio.active;
+  const muted = data.muted || !data.voice || !data.volume || !data.radioVolume;
+  const label = muted
+    ? "Radio check · Muted"
+    : active
+      ? audio.radio.status + " · " + active.character
+      : "Radio check";
+  if (status.textContent === label) return;
+  status.textContent = label;
+  for (const [key] of checks) {
+    const b = document.querySelector<HTMLButtonElement>(
+      `[data-cmd="listen-${key}"]`,
+    )!;
+    b.disabled = muted;
+    b.setAttribute("aria-pressed", String(!muted && active?.trigger === key));
+  }
+}
 function settings() {
   const check = (k: keyof typeof data, label: string) =>
     `<label>${label}<input data-key="${k}" type="checkbox" ${data[k] ? "checked" : ""}></label>`;
@@ -425,6 +468,8 @@ function settings() {
       range("volume", "Master volume") +
       range("music", "Music") +
       check("voice", "Dialogue audio") +
+      range("radioVolume", "Radio volume") +
+      (screen === "pause" ? "" : radioCheck()) +
       check("subs", "Subtitles") +
       check("touch", "Always show touch controls") +
       check("left", "Left-handed layout") +
@@ -435,6 +480,15 @@ function settings() {
     undefined,
     primary("back", "Done"),
   );
+  const capability = el("radioCapability");
+  if (capability) {
+    updateCheck();
+    void debriefAvailability().then((ready) => {
+      capability.textContent = ready
+        ? "NOVA debrief · Chrome on-device AI ready"
+        : "NOVA debrief · Flight stats";
+    });
+  }
 }
 function help() {
   modal(
@@ -541,6 +595,7 @@ function pause() {
 function results() {
   const f = flight;
   screen = "result";
+  el("toast").after(el("subtitle"));
   modal(
     "result",
     f.ended === "lost" ? (mode === 5 ? "Run over" : "Signal lost") : f.rank,
@@ -548,6 +603,10 @@ function results() {
       ? `<p class="reason">${f.failure} · ${f.failure === "Missed the opening" ? "Steer early toward the green gap." : f.failure === "Too slow at the speed gate" ? "Hold Burn through the orange ring." : f.failure === "Drone swarm" ? "Respond to the drone warning before the ring." : f.failure === "Terrain impact" ? "Allow more room to turn." : "Use Afterburn on open stretches."}</p>`
       : "") +
       `<p>${mode === 4 ? "" : difficulties[f.difficulty] + " · "}${flights[mode].name} · ${clock(f.time)} · ${f.index + f.retired} gates · ${f.combat.kills} drones</p>${f.difficulty ? `<div class="row">Challenges cleared <b>${f.clean} / ${f.clean + f.misses}</b></div><div class="row">Hull hits · Retries <b>${f.strikes} · ${f.retries}</b></div>` : ""}<div class="row">Flight score <b>${f.score.toLocaleString()}</b></div><div class="row">Credits earned <b>+ ${f.reward}</b></div>` +
+      (mode !== 4
+        ? choice("debrief", "NOVA debrief", "Get a tip for your next flight") +
+          '<div id="advice" role="status" hidden></div>'
+        : "") +
       (f.ended === "complete" && mode < 4
         ? `<p>Free flight ability · ${["Ghost Mode", "Tempest", "Gravity Break & Chrono Shift", "All systems online"][mode]}<br>Finish available · ${finishes[data.completed.length]}</p>`
         : "") +
@@ -563,7 +622,35 @@ function results() {
     primary("restart", "Fly again"),
   );
 }
+async function reviewFlight() {
+  if (screen !== "result") return;
+  const box = el("advice");
+  const button = document.querySelector<HTMLButtonElement>(
+    '[data-cmd="debrief"]',
+  );
+  if (!box || !button || button.disabled) return;
+  review?.abort();
+  review = new AbortController();
+  const signal = review.signal;
+  button.disabled = true;
+  box.hidden = false;
+  box.textContent = "Reviewing flight…";
+  const { trigger, localAI } = await debrief(flight, signal);
+  if (signal.aborted || !box.isConnected) return;
+  const label = document.createElement("small");
+  label.textContent = localAI
+    ? "NOVA · Chrome on-device AI"
+    : "NOVA · Flight stats";
+  box.replaceChildren(label, lineFor(trigger)!.dialogue);
+  button.disabled = false;
+  button.querySelector("small")!.textContent = "Replay tip";
+  button.dataset.cmd = "listen-" + trigger;
+  audio.radio.preview(trigger);
+  box.scrollIntoView({ block: "nearest" });
+}
 function command(k: string) {
+  if (k === "debrief") return void reviewFlight();
+  if (k.startsWith("listen-")) return audio.radio.preview(k.slice(7));
   const n = Number(k.split("-")[1]);
   if (k === "back") {
     if (screen === "rack") return closeRack();
@@ -602,6 +689,7 @@ function command(k: string) {
   if (k === "upgrades") upgrades();
   if (k === "mute") {
     data.muted = !data.muted;
+    audio.syncSettings();
     pilot();
     persist();
   }
@@ -710,6 +798,10 @@ el("sheet").addEventListener("input", (e) => {
   if (!k) return;
   if (k === "camera") return setCamera(cameraMode(+o.value), false);
   Object.assign(data, { [k]: o.type === "checkbox" ? o.checked : +o.value });
+  if (["voice", "radioVolume", "volume", "subs"].includes(k)) {
+    audio.syncSettings();
+    updateCheck();
+  }
   ctrl.layout();
   persist();
 });
@@ -1001,11 +1093,12 @@ function frame(now: number) {
     if (screen === "flight") hud();
     if (screen === "replay" && elapsed > 6.7) results();
   }
-  if (screen !== "pause" && screen !== "rack")
+  if (screen !== "pause" && screen !== "rack" && !document.hidden)
     audio.update(
       ["flight", "replay"].includes(screen) ? flight : undefined,
       screen === "flight" && view?.cameraMode === 2,
     );
+  if (panel === "settings" && screen === "menu") updateCheck();
   requestAnimationFrame(frame);
 }
 window.addEventListener("blur", () => {
